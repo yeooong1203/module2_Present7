@@ -13,4 +13,4 @@ def home():
 
 if __name__ == "__main__":
     print("4. About to run server on 5051...")
-    app.run(host="127.0.0.1", port=5051, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True)
