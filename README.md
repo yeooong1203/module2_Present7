@@ -14,12 +14,11 @@
  ├── 📁 dashboard/              # 👤 조원2: Streamlit UI 컴포넌트  
  │   └── components.py          # 화면 차트, 표 등 시각화 요소  
  │  
- ├── 📁 reports/                # 👑 조원6(팀장): KISA 엑셀/PDF 보고서 생성 로직 및 결과물 저장소  
+ ├── 📁 reports/               
  │   └── report_generator.py      
  │  
  ├── 📁 docs/                   # 👥 공통: 기획서, 수동 진단 엑셀 결과표 저장  
- │  
- ├── 📄 main_app.py             # 👑 조원6(팀장): Streamlit 기반 최종 통합 실행 파일  
+ │   
  ├── 📄 requirements.txt        # 공통: 필요한 파이썬 라이브러리 목록  
  ├── 📄 .gitignore  
  └── 📄 README.md  
