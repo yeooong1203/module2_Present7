@@ -1,0 +1,15 @@
+{
+  "base_url": "http://localhost:5000",
+  "attack_surfaces": [
+    {
+      "target_url": "http://localhost:5000/login",
+      "method": "POST",
+      "parameters": ["username", "password"]
+    },
+    {
+      "target_url": "http://localhost:5000/search",
+      "method": "GET",
+      "parameters": ["keyword"]
+    }
+  ]
+}
