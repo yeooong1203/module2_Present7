@@ -15,7 +15,7 @@
  ├── 📁 dashboard/              # 👤 조원2: Streamlit UI 컴포넌트  
  │   └── components.py          # 화면 차트, 표 등 시각화 요소  
  │  
- ├── 📁 reports/               추후 수정 예정
+ ├── 📁 reports/               추후 수정 예정  
  │   └── report_generator.py      
  │  
  ├── 📁 docs/                   # 👥 공통: 기획서, 수동 진단 엑셀 결과표 저장  
