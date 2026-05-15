@@ -1,4 +1,5 @@
 # /scanner_engine/injector/test_injector.py
+# ai 없이 테스트하고 싶으면: results = run_injection(crawler_result, use_ai=False)
 
 import json
 from injector import run_injection
@@ -17,7 +18,7 @@ def main():
     with open("sample_crawler_output.json", "r", encoding="utf-8") as f:
         crawler_result = json.load(f)
 
-    results = run_injection(crawler_result)
+    results = run_injection(crawler_result, use_ai=True)
 
     with open("injection_result.json", "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
