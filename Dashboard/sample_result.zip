@@ -1,0 +1,102 @@
+[
+  {
+    "URL": "http://localhost:5000/login",
+    "Parameter": "username",
+    "Payload": "' OR 1=1 --",
+    "수동_진단_결과": "취약",
+    "자동_진단_결과": "취약",
+    "위험도": "High",
+    "AI_판단근거": "입력값에 홑따옴표(')와 항상 참이 되는 조건(1=1)을 삽입했을 때, 인증을 우회하여 로그인이 성공하는 것을 확인했습니다. 이는 SQL 쿼리 구조가 조작되었음을 의미합니다.",
+    "AI_대응방안": "사용자 입력값을 SQL 쿼리에 직접 결합하지 말고, Prepared Statement(매개변수화된 쿼리)를 사용하세요."
+  },
+  {
+    "URL": "http://localhost:5000/login",
+    "Parameter": "password",
+    "Payload": "' UNION SELECT null, null --",
+    "수동_진단_결과": "취약",
+    "자동_진단_결과": "취약",
+    "위험도": "High",
+    "AI_판단근거": "UNION 구문을 사용하여 추가적인 쿼리 결과를 결합했을 때 데이터베이스 에러 또는 구조 유출 징후가 나타났습니다.",
+    "AI_대응방안": "SQL 예약어 및 특수문자에 대한 입력값 검증(Validation) 및 이스케이프(Escape) 처리를 적용하세요."
+  },
+  {
+    "URL": "http://localhost:5000/search",
+    "Parameter": "keyword",
+    "Payload": "test%'; WAITFOR DELAY '0:0:5'--",
+    "수동_진단_결과": "취약",
+    "자동_진단_결과": "의심",
+    "위험도": "Medium",
+    "AI_판단근거": "Time-based SQL Injection 페이로드 삽입 시 응답이 지연되는 현상이 발견되어 취약할 가능성이 높습니다. 추가 검증이 필요합니다.",
+    "AI_대응방안": "쿼리 실행 시간 제한을 설정하고, 검색어 입력에 대한 엄격한 필터링을 적용하세요."
+  },
+  {
+    "URL": "http://localhost:5000/search",
+    "Parameter": "keyword",
+    "Payload": "test",
+    "수동_진단_결과": "양호",
+    "자동_진단_결과": "양호",
+    "위험도": "Low",
+    "AI_판단근거": "정상적인 입력값 및 특수문자 삽입 시에도 쿼리 구조가 변조되지 않고 정상적으로 처리되었습니다.",
+    "AI_대응방안": "현재 안전한 상태이나, 지속적인 보안 모니터링을 권장합니다."
+  },
+  {
+    "URL": "http://localhost:5000/board/view",
+    "Parameter": "id",
+    "Payload": "1 AND 1=2",
+    "수동_진단_결과": "양호",
+    "자동_진단_결과": "양호",
+    "위험도": "Low",
+    "AI_판단근거": "Blind SQL Injection 페이로드를 전송했으나, 참/거짓에 따른 페이지 응답 차이가 발생하지 않았습니다.",
+    "AI_대응방안": "현재 안전한 상태입니다. ORM 사용 또는 Prepared Statement가 잘 적용되어 있는 것으로 보입니다."
+  },
+  {
+    "URL": "http://localhost:5000/board/write",
+    "Parameter": "title",
+    "Payload": "<h1>test</h1>",
+    "수동_진단_결과": "N/A",
+    "자동_진단_결과": "N/A",
+    "위험도": "Low",
+    "AI_판단근거": "해당 파라미터는 게시글 제목으로, SQL Injection과 무관한 XSS 공격 페이로드이거나 데이터베이스 쿼리 조건에 영향을 주지 않는 영역입니다.",
+    "AI_대응방안": "SQL Injection 관점에서는 N/A이나, XSS 방어를 위해 HTML 태그 필터링이 필요할 수 있습니다."
+  },
+  {
+    "URL": "http://localhost:5000/admin",
+    "Parameter": "None",
+    "Payload": "None",
+    "수동_진단_결과": "N/A",
+    "자동_진단_결과": "N/A",
+    "위험도": "Low",
+    "AI_판단근거": "해당 URL은 접근 통제로 인해 스캐너가 접근할 수 없어 진단이 불가능합니다.",
+    "AI_대응방안": "관리자 페이지에 대한 인가된 접근 권한 부여 후 재검진이 필요합니다."
+  },
+  {
+    "URL": "http://localhost:5000/api/user/info",
+    "Parameter": "user_id",
+    "Payload": "1' AND (SELECT * FROM (SELECT(SLEEP(5)))a)--",
+    "수동_진단_결과": "취약",
+    "자동_진단_결과": "취약",
+    "위험도": "High",
+    "AI_판단근거": "SLEEP 함수를 이용한 공격 페이로드 삽입 시 지정된 시간만큼 응답이 지연되었습니다. 데이터베이스 함수가 직접 실행되는 취약점이 존재합니다.",
+    "AI_대응방안": "입력값을 타입 변환(예: 정수형 변환)하여 사용하고, Prepared Statement를 적용하세요."
+  },
+  {
+    "URL": "http://localhost:5000/api/user/info",
+    "Parameter": "user_id",
+    "Payload": "1",
+    "수동_진단_결과": "양호",
+    "자동_진단_결과": "양호",
+    "위험도": "Low",
+    "AI_판단근거": "정상적인 입력에 대해 예상된 응답만 반환하며, 조작된 입력에는 에러 처리 없이 안전하게 응답합니다.",
+    "AI_대응방안": "현재 조치가 유지되도록 코드 리뷰 시 쿼리 파라미터화 여부를 점검하세요."
+  },
+  {
+    "URL": "http://localhost:5000/mypage/update",
+    "Parameter": "email",
+    "Payload": "admin@test.com', role='admin",
+    "수동_진단_결과": "취약",
+    "자동_진단_결과": "의심",
+    "위험도": "Medium",
+    "AI_판단근거": "Update 쿼리에 다중 파라미터를 조작할 수 있는 페이로드 삽입 시 에러가 발생하지 않고 처리된 정황이 의심됩니다.",
+    "AI_대응방안": "수정 가능한 필드를 명시적으로 제한하고, 화이트리스트 기반의 파라미터 바인딩을 사용하세요."
+  }
+]
