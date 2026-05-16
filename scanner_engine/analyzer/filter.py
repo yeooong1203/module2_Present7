@@ -1,3 +1,5 @@
+# /scanner_engine/analyzer/filter.py
+
 import re
 
 # WAF(Web Application Firewall) 차단 시그니처 목록

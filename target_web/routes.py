@@ -9,11 +9,14 @@ target_bp = Blueprint("target", __name__)
 # -----------------------------
 # Vulnerable Login
 # -----------------------------
-@target_bp.route("/login")
+@target_bp.route("/login", methods=["GET", "POST"]) # [추가] POST 방식 허용 추가
 def vulnerable_login():
-
-    username = request.args.get("username", "")
-    password = request.args.get("password", "")
+    # request.args.get -> request.values.get (GET/POST 모두 수용)
+    # username = request.args.get("username", "")
+    # password = request.args.get("password", "")
+    # [수정 후] 
+    username = request.values.get("username", "")   
+    password = request.values.get("password", "")
 
     conn = sqlite3.connect("test.db")
     cursor = conn.cursor()
@@ -44,7 +47,8 @@ def vulnerable_login():
 # -----------------------------
 # Safe Login
 # -----------------------------
-@target_bp.route("/login_safe")
+# @target_bp.route("/login_safe")
+@target_bp.route("/login_safe", methods=["GET", "POST"])    # [변경] POST 방식 허용 추가
 def safe_login():
 
     username = request.args.get("username", "")

@@ -10,7 +10,21 @@ app.register_blueprint(target_bp)
 
 @app.route("/")
 def home():
-    return {"message": "Backend Running"}
-
+    # [추가] 크롤러가 수집할 수 있도록 간단한 HTML 폼과 링크 제공
+    return """
+    <html>
+        <body>
+            <h1>Target Web Server</h1>
+            <form action="/login" method="POST">
+                <input type="text" name="username" placeholder="ID">
+                <input type="password" name="password" placeholder="PW">
+                <input type="submit" value="Login">
+            </form>
+            
+            <hr>
+            <a href="/login_safe?username=test&password=123">Safe Login Test</a>
+        </body>
+    </html>
+    """
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)
