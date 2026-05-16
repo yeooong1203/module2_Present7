@@ -136,7 +136,9 @@ if not df.empty:
         
         with col_chart1:
             st.subheader("취약점 발견 비율")
-            vuln_rate = (total_vuln_auto / total_urls) * 100 if total_urls > 0 else 0
+            # [수정] 기존 total_vuln_auto / total_url(2고정)에서 변경 
+            total_tests = len(df)
+            vuln_rate = (total_vuln_auto / total_tests) * 100 if total_urls > 0 else 0
             
             fig_gauge = go.Figure(go.Indicator(
                 mode="gauge+number",
@@ -228,7 +230,7 @@ if not df.empty:
             selected_option = st.selectbox("분석 대상을 선택하세요:", options.index, format_func=lambda x: options[x], label_visibility="collapsed")
             
             selected_row = filtered_df.loc[selected_option]
-            
+
             with st.expander("상세 데이터 보기", expanded=True):
                 col_ai1, col_ai2 = st.columns(2)
                 with col_ai1:
