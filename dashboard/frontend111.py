@@ -5,6 +5,7 @@ import pandas as pd
 import json
 import plotly.express as px
 import plotly.graph_objects as go
+import os # [추가] 경로 탐색을 위한 os 모듈
 
 # 1. 페이지 기본 설정
 st.set_page_config(
@@ -16,12 +17,69 @@ st.set_page_config(
 # 2. 데이터 로드 함수 (캐싱 적용)
 @st.cache_data
 def load_data():
+    # try:
+    #     with open("sample_result.json", "r", encoding="utf-8") as f:
+    #         data = json.load(f)
+    #     return pd.DataFrame(data)
+    # [추가]
     try:
-        with open("sample_result.json", "r", encoding="utf-8") as f:
-            data = json.load(f)
-        return pd.DataFrame(data)
+        # 실제 통합 엔진이 출력한 파일로 경로 변경
+        # [수정] 현재 스크립트(dashboard 폴더)의 상위 폴더(루트)에 있는 파일을 명시적으로 추적
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        file_path = os.path.join(current_dir, "..", "scanner_engine", "analyzer", "final_analysis_report.json")
+        file_path = os.path.abspath(file_path)
+        
+        with open(file_path, "r", encoding="utf-8") as f:
+            raw_data = json.load(f)
+        
+        flattened_data = []
+        for item in raw_data:
+            analysis = item.get("analysis_result", {})
+            
+            # 1. 취약점 진단 상태 매핑 (is_na -> is_vulnerable 순서로 판정)
+            is_na = analysis.get("is_na", False)
+            is_vulnerable = analysis.get("is_vulnerable", False)
+            
+            if is_na:
+                auto_result = "N/A"
+            elif is_vulnerable:
+                auto_result = "취약"
+            else:
+                # 에러 로그가 있거나 특정 조건 시 '의심' 처리 로직 확장이 가능하나 기본은 양호로 분류
+                auto_result = "양호"
+            
+            # SQLite 에러 패턴 혹은 미지원 구문으로 실패한 케이스 중 취약하지 않으나 조치가 필요한 경우 '의심' 처리
+            if not is_vulnerable and "error" in analysis.get("ai_reasoning", "").lower():
+                auto_result = "의심"
+
+            # 2. 위험도(Severity) 매핑
+            severity = analysis.get("severity", "Low")
+            if severity not in ["High", "Medium", "Low", "Info"]:
+                severity = "Low"
+
+            # 3. 데이터 평탄화 및 대시보드 규격(한글 Key)으로 매핑
+            row = {
+                "URL": item.get("target_url"),
+                "Parameter": item.get("injected_parameter"),
+                "Payload": item.get("payload_used"),
+                "수동_진단_결과": "양호",  # 대조군용 초기값 설정
+                "자동_진단_결과": auto_result,
+                "위험도": severity,
+                "AI_판단근거": analysis.get("ai_reasoning", "No reasoning provided."),
+                "AI_대응방안": analysis.get("ai_remediation", "No remediation provided.")
+            }
+            
+            # 수동 진단 결과 비교 탭의 정상 작동을 위한 간단한 매칭 규칙 (검증용 목업 규칙)
+            if "/login" in row["URL"] and auto_result in ["취약", "의심"]:
+                row["수동_진단_결과"] = "취약"
+            elif "search" in row["URL"]:
+                row["수동_진단_결과"] = "N/A" if is_na else "양호"
+
+            flattened_data.append(row)
+        return pd.DataFrame(flattened_data)
+
     except FileNotFoundError:
-        st.error("데이터 파일을 찾을 수 없습니다. sample_result.json 파일이 있는지 확인해주세요.")
+        st.error("데이터 파일을 찾을 수 없습니다. final_analysis_report.json 파일이 있는지 확인해주세요.")
         return pd.DataFrame()
 
 df = load_data()
@@ -60,7 +118,7 @@ if not df.empty:
         
         # 핵심 지표 표시 (st.metric 활용)
         col1, col2, col3, col4 = st.columns(4)
-        
+
         total_urls = df['URL'].nunique()
         total_vuln_auto = len(df[df['자동_진단_결과'] == '취약'])
         total_suspect = len(df[df['자동_진단_결과'] == '의심'])
@@ -205,7 +263,7 @@ if not df.empty:
                                     annotations=[dict(text='일치율', x=0.5, y=0.5, font_size=16, showarrow=False)],
                                     paper_bgcolor="rgba(0,0,0,0)", font={'color': "white"})
             st.plotly_chart(fig_match, use_container_width=True)
-            
+        
         with col_comp2:
             st.subheader("분석 요약")
             match_rate = (len(comparison_df[comparison_df['결과 일치 여부'] == '✅ 일치']) / len(comparison_df)) * 100
