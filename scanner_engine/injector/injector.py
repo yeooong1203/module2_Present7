@@ -1,8 +1,9 @@
 # /scanner_engine/injector/injector.py# /scanner_engine/injector/injector.py
+# 실제 HTTP 요청을 보내는 핵심 파일
 
 import time
 import requests
-from payload_generator import get_basic_sqli_payloads
+from payload_generator import generate_payloads
 
 
 def send_injected_request(target_url, method, injected_parameter, payload, all_parameters):
@@ -81,11 +82,12 @@ def send_injected_request(target_url, method, injected_parameter, payload, all_p
         }
 
 
-def run_injection(crawler_result):
+def run_injection(crawler_result, use_ai=True):
     """
     [인젝터 모듈]
     Input:
         crawler_result(dict): 크롤러가 전달한 attack_surfaces 정보
+        use_ai(bool): AI 기반 payload 생성 사용 여부
 
     Output:
         list[dict]: 판단 엔진으로 넘길 인젝션 결과 리스트
@@ -96,14 +98,21 @@ def run_injection(crawler_result):
     """
 
     results = []
-    payloads = get_basic_sqli_payloads()
-
     attack_surfaces = crawler_result.get("attack_surfaces", [])
 
     for surface in attack_surfaces:
         target_url = surface["target_url"]
         method = surface["method"]
         parameters = surface["parameters"]
+        
+        payloads = generate_payloads(
+            target_url=target_url,
+            method=method,
+            parameters=parameters,
+            use_ai=use_ai
+        )
+
+        print(f"[INFO] {target_url} payloads: {payloads}")
 
         for param in parameters:
             for payload in payloads:
