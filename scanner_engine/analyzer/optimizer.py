@@ -1,3 +1,5 @@
+# /scanner_engine/analyzer/optimizer.py
+
 import re
 
 def optimize_tokens(response_text):
