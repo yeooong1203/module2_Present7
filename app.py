@@ -1,3 +1,5 @@
+# /app.py
+
 from flask import Flask
 from target_web.routes import target_bp
 from target_web.database import init_db
