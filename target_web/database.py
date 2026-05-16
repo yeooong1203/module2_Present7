@@ -1,4 +1,5 @@
-# present7/target_web/database.py
+# /target_web/database.py
+
 import sqlite3
 
 def init_db():
