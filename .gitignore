@@ -1,8 +1,5 @@
-# final_analysis_report
-final_analysis_report
-
-# injection_result.json
-injection_result.json
+# *.json
+*.json
 
 # test.db
 test.db
