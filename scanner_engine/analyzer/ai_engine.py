@@ -1,0 +1,61 @@
+import os
+import json
+import openai
+from dotenv import load_dotenv
+
+# .env 환경변수 로드
+load_dotenv()
+
+# OpenAI API Key 검증 및 클라이언트 초기화
+API_KEY = os.getenv("OPENAI_API_KEY")
+if not API_KEY:
+    raise ValueError("OPENAI_API_KEY is not set in .env")
+
+client = openai.OpenAI(api_key=API_KEY)
+
+def analyze_with_ai(payload, optimized_text):
+    """OpenAI LLM을 사용하여 SQL Injection 성공 여부를 분석한다."""
+    
+    system_prompt = """
+You are a senior web application security analyst.
+
+Analyze the HTTP response and determine whether the SQL Injection payload successfully exploited the target.
+
+Focus on:
+- Authentication bypass
+- SQL error patterns
+- Login success indicators
+- Admin privilege indicators
+- DB error evidence
+
+Respond ONLY in valid JSON.
+
+Required JSON format:
+{
+  "is_vulnerable": true,
+  "severity": "High",
+  "vulnerability_type": "Auth Bypass",
+  "ai_reasoning": "...",
+  "ai_remediation": "..."
+}
+"""
+
+    user_prompt = f"""
+Payload:
+{payload}
+
+HTTP Response:
+{optimized_text}
+"""
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ],
+        response_format={"type": "json_object"},
+        temperature=0.1
+    )
+
+    return json.loads(response.choices[0].message.content)
