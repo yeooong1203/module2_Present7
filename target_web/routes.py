@@ -1,6 +1,7 @@
 # /target_web/routes.py
 
 import sqlite3
+import os # [추가] 절대 경로 설정
 
 from flask import Blueprint, request
 
@@ -18,7 +19,12 @@ def vulnerable_login():
     username = request.values.get("username", "")   
     password = request.values.get("password", "")
 
-    conn = sqlite3.connect("test.db")
+    # [수정] 절대 경로 기반 연결
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    db_path = os.path.join(current_dir, "..", "test.db")
+
+    # conn = sqlite3.connect("test.db")
+    conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
 
     query = f"SELECT * FROM users WHERE username = '{username}' AND password = '{password}'"
@@ -48,11 +54,14 @@ def vulnerable_login():
 # Safe Login
 # -----------------------------
 # @target_bp.route("/login_safe")
-@target_bp.route("/login_safe", methods=["GET", "POST"])    # [변경] POST 방식 허용 추가
+@target_bp.route("/login_safe", methods=["GET", "POST"])    # [추가] POST 방식 허용 추가
 def safe_login():
 
-    username = request.args.get("username", "")
-    password = request.args.get("password", "")
+    # username = request.args.get("username", "")
+    # password = request.args.get("password", "")
+    # [수정] request.args => request.values
+    username = request.values.get("username", "")
+    password = request.values.get("password", "")
 
     conn = sqlite3.connect("test.db")
     cursor = conn.cursor()

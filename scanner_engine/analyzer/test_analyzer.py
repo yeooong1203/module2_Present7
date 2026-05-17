@@ -9,8 +9,12 @@ def main():
 
     # 1. 조원4(인젝터)가 만든 결과 파일 경로 설정
     # (디렉토리 구조에 따라 상대 경로가 다를 수 있으니 확인해주세요)
+
     # [수정 후] (현재 폴더에 있는 파일을 바로 읽도록 변경)
-    injector_result_path = "../injector/injection_result.json"
+    # injector_result_path = "../injector/injection_result.json"
+    # [수정] 경로 절대화
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    injector_result_path = os.path.join(current_dir, "..", "injector", "injection_result.json")
 
     if not os.path.exists(injector_result_path):
         print(f"[-] 에러: {injector_result_path} 파일을 찾을 수 없습니다.")
@@ -38,7 +42,9 @@ def main():
         final_reports.append(result)
 
     # 4. 최종 분석 결과 저장
-    output_path = "final_analysis_report.json"
+    # output_path = "final_analysis_report.json"
+    # [수정] 절대 경로로 수정
+    output_path = os.path.join(current_dir, "final_analysis_report.json")
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(final_reports, f, ensure_ascii=False, indent=2)
     
