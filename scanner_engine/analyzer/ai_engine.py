@@ -5,7 +5,6 @@ import json
 import openai
 from dotenv import load_dotenv
 
-# .env 환경변수 로드
 load_dotenv()
 
 # OpenAI API Key 검증 및 클라이언트 초기화
@@ -18,6 +17,7 @@ client = openai.OpenAI(api_key=API_KEY)
 def analyze_with_ai(payload, optimized_text):
     """OpenAI LLM을 사용하여 SQL Injection 성공 여부를 분석한다."""
     
+    # system_prompt 내부의 포맷 예시와 설명에 한글 지침 추가
     system_prompt = """
 You are a senior web application security analyst.
 
@@ -31,14 +31,15 @@ Focus on:
 - DB error evidence
 
 Respond ONLY in valid JSON.
+CRITICAL: The values for 'ai_reasoning' and 'ai_remediation' MUST be written in Korean.
 
 Required JSON format:
 {
   "is_vulnerable": true,
   "severity": "High",
   "vulnerability_type": "Auth Bypass",
-  "ai_reasoning": "...",
-  "ai_remediation": "..."
+  "ai_reasoning": "여기에 취약점 판단 근거를 한글로 작성하세요.",
+  "ai_remediation": "여기에 취약점 조치 방안을 한글로 작성하세요."
 }
 """
 
@@ -49,7 +50,6 @@ Payload:
 HTTP Response:
 {optimized_text}
 """
-
     response = client.chat.completions.create(
         model="gpt-4o-mini",
         messages=[
