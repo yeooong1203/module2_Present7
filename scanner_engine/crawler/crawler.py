@@ -4,6 +4,7 @@ import requests
 import json
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse, parse_qs
+import os # 파일 절대 경로
 
 
 def get_html(url):
@@ -181,7 +182,11 @@ def crawl(base_url, output_path='crawl_result.json'):
 # -----------------------------------------------
 if __name__ == '__main__':
     # ⚠️ Flask 백엔드 서버가 켜져 있어야 동작함
+    # [수정] 현재 파일(crawler.py)이 있는 위치를 절대 경로로 잡아 무조건 crawler 폴더 내에 저장
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    save_path = os.path.join(current_dir, "crawl_result.json")
+
     crawl(
         base_url="http://localhost:5000",
-        output_path="crawl_result.json"
+        output_path=save_path
     )
