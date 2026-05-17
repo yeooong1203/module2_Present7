@@ -15,7 +15,7 @@ def main():
         크롤러 없이도 인젝터 단독 실행이 가능한지 확인한다.
     """
 
-    with open("sample_crawler_output.json", "r", encoding="utf-8") as f:
+    with open("../crawler/crawl_result.json", "r", encoding="utf-8") as f:
         crawler_result = json.load(f)
 
     results = run_injection(crawler_result, use_ai=True)

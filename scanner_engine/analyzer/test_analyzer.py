@@ -9,6 +9,7 @@ def main():
 
     # 1. 조원4(인젝터)가 만든 결과 파일 경로 설정
     # (디렉토리 구조에 따라 상대 경로가 다를 수 있으니 확인해주세요)
+    # [수정 후] (현재 폴더에 있는 파일을 바로 읽도록 변경)
     injector_result_path = "../injector/injection_result.json"
 
     if not os.path.exists(injector_result_path):
