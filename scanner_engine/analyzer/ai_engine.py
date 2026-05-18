@@ -5,7 +5,11 @@ import json
 import openai
 from dotenv import load_dotenv
 
-load_dotenv()
+# load_dotenv()     # load_dotenv()를 쓰면 실행 위치에 따라 .env를 못 찾을 수 있음
+# [수정] 루트 디렉토리에 있는 .env 파일을 명시적으로 지정
+current_dir = os.path.dirname(os.path.abspath(__file__))
+env_path = os.path.join(current_dir, "..", "..", ".env")
+load_dotenv(dotenv_path=env_path)
 
 # OpenAI API Key 검증 및 클라이언트 초기화
 API_KEY = os.getenv("OPENAI_API_KEY")
